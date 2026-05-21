@@ -1,0 +1,4 @@
+interface:
+  display_name: "Embedded State Machine"
+  short_description: "Write lightweight embedded C state machines."
+  default_prompt: "Use $embedded-state-machine to design and implement a lightweight, observable, testable embedded C state machine without scattering flags or putting business logic in HAL callbacks."

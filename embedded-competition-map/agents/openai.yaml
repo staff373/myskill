@@ -1,0 +1,4 @@
+interface:
+  display_name: "Embedded Competition Map"
+  short_description: "Clarify contest goals and keep firmware maps lightweight."
+  default_prompt: "Use this skill to clarify my embedded contest goal, read the project narrowly, maintain PROJECT.md, and plan where changes should connect before editing code."
