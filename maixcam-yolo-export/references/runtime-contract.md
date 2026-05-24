@@ -52,6 +52,34 @@ scale = 0.00392156862745098,0.00392156862745098,0.00392156862745098
 labels = class_a, class_b
 ```
 
+## MaixCAM2 Runtime Files
+
+For MaixCAM2, deploy the AXModel descriptor and both model variants together:
+
+```text
+target_yolo.mud
+<model_name>_npu.axmodel
+<model_name>_vnpu.axmodel
+<model_name>.labels.txt
+```
+
+The `.mud` file must reference AXModel files by filename:
+
+```ini
+[basic]
+type = axmodel
+model_npu = <model_name>_npu.axmodel
+model_vnpu = <model_name>_vnpu.axmodel
+
+[extra]
+model_type = yolo11
+type=detector
+input_type = rgb
+labels = class_a,class_b
+```
+
+For the current MaixCAM2 single vision module, keep all runtime files in the same uploaded MaixPy project folder as `target_yolo_uart.py`, unless the runtime model path constants are edited deliberately.
+
 ## Label Order
 
 Changing label order changes the meaning of class IDs. For the current sign code, labels are mapped by name first:
