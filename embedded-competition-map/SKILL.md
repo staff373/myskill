@@ -1,70 +1,43 @@
 ---
 name: embedded-competition-map
-description: Lightweight current-project map and goal-clarification workflow for competition embedded projects. Use when starting or reviewing an STM32, K230, MaixCAM, MCU, robot car, line-following, motor-control, sensor, UART, timer, DMA, PWM, encoder, PID, or contest firmware project; when reading contest PDFs or requirement docs; when the user wants a new embedded project folder planned; when maintaining PROJECT.md; when deciding where a feature should connect before code edits; or when preventing an agent from changing firmware before understanding the project structure.
+description: Map and protect lightweight contest embedded projects before structural or code changes. Use for STM32/CubeMX, K230, MaixCAM, MCU robot cars, line-following, motor/PID control, UART/Bluetooth, timers, DMA, PWM, encoders, IMU/camera, contest requirement docs, PROJECT.md maintenance, peripheral ownership decisions, and choosing safe firmware integration points.
 ---
 
 # Embedded Competition Map
 
-Use this skill to keep a competition embedded project understandable without turning it into a heavy documentation process.
+Use this skill to keep a contest embedded project understandable without creating a heavy process.
 
-## Design Intent
+## Core Job
 
-Use this skill for lightweight contest embedded projects where speed matters, but structural clarity matters more than blind editing.
-
-The goal is to help the agent understand the current project, clarify the contest objective, choose safe integration points, and maintain one compressed `PROJECT.md` so future edits do not make the firmware tangled.
-
-This is not a PRD, ADR, issue-tracking, architecture-governance, or project-history skill. Do not turn it into a heavy process.
-
-The core job is:
-
-```text
-Read the project narrowly.
-Clarify the current contest goal.
-Maintain one short PROJECT.md current-project map.
-Plan where changes should connect.
-Do not edit code until the user explicitly confirms implementation.
-```
-
-## First Principles
-
-- Treat `PROJECT.md` as a current engineering map, not a history log.
-- Record only facts that are valid now.
-- Replace or delete stale facts instead of appending history.
-- Do not record agent reasoning, chat summaries, progress logs, diary entries, or long TODO lists.
-- Keep `PROJECT.md` under 200 lines. Target 80-120 lines for normal contest projects.
-- Default to read-only for code. The only default write target is `PROJECT.md`.
-- Prefer quality and structure protection over speed.
-- If code and documentation conflict, trust current code after verifying the executed path.
-- Goal clarification is mandatory; asking the user questions is conditional.
-
-## Default Mode
-
-Start in map-and-plan mode.
-
-If the user asks to understand, plan, organize, map, review structure, create a new contest project folder, maintain project context, or decide where a feature belongs:
+Do four things, in this order:
 
 1. Read the project narrowly.
-2. Clarify the current goal from the project map, task docs, source, and user request.
-3. Create or update `PROJECT.md`.
-4. Give the current map and integration guidance.
-5. Do not edit code.
+2. Clarify the current contest goal and acceptance boundary.
+3. Maintain one short `PROJECT.md` current-project map when appropriate.
+4. Choose safe integration points before code changes.
 
-If the user asks to implement or change code:
+This is not a PRD, ADR, issue tracker, project diary, or full architecture document. Keep it light and current.
 
-1. Read `PROJECT.md` first if it exists.
-2. Read the narrow project entrypoints.
-3. Clarify the current goal and acceptance criteria before choosing integration points.
-4. Update `PROJECT.md` if current facts are missing or stale.
-5. Propose the integration plan.
-6. Stop and ask for confirmation before editing code.
+## Coordination
 
-## Code-Edit Confirmation Gate
+- If a state machine is involved, use this skill first to decide ownership and integration point, then use `embedded-state-machine`.
+- If `PROJECT.md` exists, read it before opening implementation files.
+- If the request is only discussion, diagnosis, or review, stay read-only unless the user explicitly asks to update the map.
+- If the user explicitly asks to implement or edit files in the latest message, you may proceed after the map and integration point are clear. Do not require a second confirmation solely because this skill is active.
 
-Do not treat ambiguous follow-ups as permission to edit code.
+## Code-Edit Gate
 
-Phrases such as `按建议来`, `继续`, `可以`, `照这个方向`, `下一步`, `looks good`, or `OK` mean the user accepts the direction, but they do not authorize code edits by themselves.
+Never treat vague approval as permission to edit code. These phrases accept the direction but do not authorize file edits by themselves:
 
-Only edit code after the latest user message explicitly authorizes implementation or file changes, for example:
+- `按建议来`
+- `继续`
+- `可以`
+- `照这个方向`
+- `下一步`
+- `OK`
+- `looks good`
+
+Only edit code when the latest user message clearly authorizes implementation, for example:
 
 - `确认开始改代码`
 - `开始实现`
@@ -72,237 +45,315 @@ Only edit code after the latest user message explicitly authorizes implementatio
 - `按这个方案实现`
 - `apply the patch`
 - `edit the code`
-- `implement this in <specific files/modules>`
+- `implement this in ...`
 
-If intent is unclear, stay in map-and-plan mode and ask for explicit confirmation before editing code. Updating `PROJECT.md` remains the only default write action.
+When unclear, stay in map-and-plan mode and ask for explicit code-edit confirmation.
+
+## State-Machine HTML Status
+
+If `docs/state_machines.html` is used as a text-first state preview, keep detailed authorization status there, not in `PROJECT.md`: `preview`, `authorized`, `implemented`, or `unknown`. HTML preview does not authorize code edits. After implementation changes state behavior, backfill the HTML status before finishing.
 
 ## Narrow Read Order
 
-Read only enough to build or refresh the project map. Do not scan broad personal directories or generated vendor code.
+Read only enough to map the current project. Do not scan broad personal directories, generated vendor code, backups, or old zip projects unless a current entrypoint references them.
 
 1. `PROJECT.md`
    - Read first if present.
-   - If absent, create it only when the current directory is intended to be the embedded project root or the user asks to initialize the map.
+   - Create or update only when the user asked for a map, the current directory is clearly the intended embedded project root, or implementation planning needs missing current facts.
+   - Do not create it for read-only discussion, diagnosis, or review.
 
-2. Root project notes
-   - Read concise root `README*` or contest notes.
-   - Do not import long `project_status` logs wholesale. Use them only if the user points to them or current code needs clarification.
+2. Root notes
+   - Read concise `README*`, contest notes, or task docs.
+   - Do not absorb long status logs wholesale.
 
-3. Contest and requirement documents
-   - Read the specific PDF, image, markdown, or notes when the user points to a contest problem, task statement, or requirement document.
-   - Extract only the current target, constraints, acceptance criteria, hardware enable/disable rules, and verification clues.
-   - Do not copy the full problem statement into `PROJECT.md`.
+3. Contest requirements
+   - Read only the user-pointed PDF, image, markdown, or note.
+   - Extract current target, constraints, scoring/acceptance, disabled hardware/modules, and verification clues.
 
 4. Build and generator entrypoints
-   - Inspect files such as `CMakeLists.txt`, `CMakePresets.json`, `*.ioc`, `*.uvprojx`, `.project`, `.cproject`, Makefiles, flash scripts, or VSCode tasks.
-   - Use these to identify the actual build target and user source files.
+   - Inspect `CMakeLists.txt`, `CMakePresets.json`, `*.ioc`, `*.uvprojx`, `.project`, `.cproject`, Makefiles, flash scripts, and VSCode tasks.
+   - Use these to identify the active target and generated/user source boundaries.
 
 5. Runtime entrypoints
-   - Read `Core/Src/main.c`, `main.cpp`, `App_Init`, `App_RunOnce`, loop functions, and scheduler/task startup.
+   - Inspect `Core/Src/main.c`, `main.cpp`, `App_Init`, `App_RunOnce`, loop functions, task startup, and scheduler paths.
    - Identify init order, poll order, and callback dispatch.
 
-6. User modules
-   - List user-owned directories such as `app_*`, `bsp_*`, `driver_*`, `module_*`, `User`, `Src`, `Inc`, `vision_*`, `protocol_*`.
-   - Prefer headers first to learn public interfaces.
-   - Open `.c/.cpp/.py` implementations only for modules relevant to the map or requested change.
+6. User-owned modules
+   - List directories such as `app_*`, `bsp_*`, `driver_*`, `module_*`, `User`, `Src`, `Inc`, `vision_*`, and `protocol_*`.
+   - Prefer headers first. Open implementations only when relevant.
 
 7. Interrupt and callback paths
-   - Use focused search for `IRQHandler`, `Callback`, `HAL_UART`, `HAL_TIM`, `ReceiveToIdle`, `DMA`, `EXTI`, `RxCplt`, `ErrorCallback`.
-   - Read only the matching user-code callbacks and their immediate dispatch targets.
+   - Use focused searches for `IRQHandler`, `Callback`, `HAL_UART`, `HAL_TIM`, `ReceiveToIdle`, `DMA`, `EXTI`, `RxCplt`, and `ErrorCallback`.
+   - Read only matching user-code callbacks and immediate dispatch targets.
 
 8. Verification clues
-   - Look for build, flash, smoke, serial, test, verify, replay, fixture, or calibration scripts.
-   - Ignore `build/`, `Drivers/`, `CMSIS/`, HAL library sources, old zip files, and backup projects unless a current entrypoint references them.
+   - Look for build, flash, smoke, serial, test, verify, replay, fixture, and calibration scripts.
 
-## Goal Clarification Gate
+## Goal Clarification
 
-Clarify the goal before planning or implementing, especially when a contest PDF, requirement note, or feature request is involved.
+Goal clarification is mandatory; asking the user questions is conditional.
 
-Do not ask the user for facts that are already clear from `PROJECT.md`, the current source, the task document, or the current request. Instead, state the derived fact and use it.
+Do not ask for facts already clear from `PROJECT.md`, source, docs, or the request. State the derived fact and continue.
 
-Ask only blocking questions whose answers would change:
+Ask only blocking questions that would change architecture, hardware enable/disable behavior, acceptance criteria, state transitions, stop/safety behavior, parameter ranges, persistence, or verification. Ask at most 5 questions. For each question, include a recommended answer and why it affects integration or verification.
 
-- Architecture or ownership boundaries.
-- Hardware enable/disable behavior.
-- Acceptance criteria or scoring.
-- Runtime state transitions, stop conditions, or safety behavior.
-- Parameter ranges, persistence, or field-tuning entrypoints.
-- Verification method.
+If a gap is non-blocking, state a default assumption and proceed.
 
-For non-blocking gaps, state a default assumption and proceed in map-and-plan mode.
+Useful question priorities:
 
-When questions are needed:
-
-- Ask at most 8 blocking questions.
-- Separate `Must confirm` from `Default assumption` when useful.
-- Ask specific engineering questions, not vague preference questions.
-- Provide a recommended answer for every question.
-- Explain briefly why the answer affects integration, verification, or hardware behavior.
-
-Professional question directions, in priority order:
-
-1. Contest target and boundary: which requirement or problem item is active, and which parts are out of scope.
-2. Acceptance criteria: laps, time, direction, tolerance, stop condition, scoring, and required disabled modules.
-3. Hardware state: which sensors, motors, cameras, IMU, UARTs, and power domains must be active or inactive.
-4. Control ownership: which app state machine owns the behavior, which module is only an entrypoint, and where business logic must not go.
-5. Parameter entrypoints: what is field-tunable, valid range, runtime-only versus Flash-persistent.
-6. Failure behavior: line loss, IMU offline, timeout, false corner, serial error, sensor noise, and completed-run behavior.
-7. Feedback loop: narrow build check, PC replay/test, serial smoke check, and on-board hardware check.
+1. Active contest item and explicit out-of-scope items.
+2. Acceptance criteria: laps, direction, tolerance, stop condition, scoring, time limit.
+3. Hardware state: sensors, motors, camera/vision, IMU, UARTs, power domains.
+4. Control ownership: which `app_*` module owns behavior and where business logic must not go.
+5. Tunable parameters: names, valid ranges, runtime-only versus Flash-persistent.
+6. Failure behavior: line loss, timeout, false corner, serial error, sensor noise, completed-run state.
+7. Feedback loop: build, PC replay/test, serial smoke check, or on-board hardware check.
 
 Example:
 
 ```text
 Question: When should the lap counter increment?
-Recommended: increment after a completed turn, when Track_Poll observes the TURNING -> RECOVER_LINE transition; count 4 completed valid corners as 1 lap.
-Reason: counting in CORNER_DETECT can double-count while the gray sensors keep seeing the same corner pattern.
+Recommended: Increment after a completed turn, when `Track_Poll` observes `TURNING -> RECOVER_LINE`; count 4 valid corners as 1 lap.
+Reason: Counting in `CORNER_DETECT` can double-count while sensors keep seeing the same corner.
 ```
 
-## PROJECT.md Absorption
+## Contest Triage
 
-Questioning can be wider than documentation. `PROJECT.md` must stay compressed.
+Prefer contest progress over architectural neatness when they conflict, but do not break hardware ownership or make field debugging impossible.
 
-Write only final current facts that affect future engineering:
+Before recommending a plan, classify the change:
 
-- Current contest objective and acceptance criteria.
-- Hardware and module enable/disable boundaries.
-- Integration ownership rules.
-- Verification commands or smoke checks.
-- Guardrails that prevent wrong edits.
+- Score impact: what score item, pass condition, run reliability, or tuning speed this improves.
+- Time to field-test: the fastest path from code change to on-board evidence.
+- Fallback: the simplest acceptable behavior if time, hardware, or sensor stability is worse than expected.
 
-Do not write:
+Challenge changes that are elegant but do not help the next contest run. If a quick contest workaround is acceptable, say what engineering debt it creates and how to contain it.
 
-- The question-and-answer history.
-- Rejected options unless they are permanent guardrails.
-- Long problem statements.
-- Agent reasoning, debate, or temporary uncertainty.
+## PROJECT.md Contract
 
-If adding a clarified goal would make `PROJECT.md` too long, replace stale or lower-value facts instead of appending. Keep the hard limit under 200 lines.
-
-## PROJECT.md Shape
-
-Use this structure unless the existing `PROJECT.md` is already better and still concise:
-
-```md
-# Project Map
-
-## Goal
-- Current contest objective.
-- Explicit non-goals if they prevent wrong implementation.
-
-## Hardware
-- MCU/board.
-- Key sensors, actuators, camera/vision modules, communication links.
-- Critical UART/TIM/PWM/DMA/GPIO/ADC/encoder ownership.
-
-## Code Map
-- Which directories are generated/vendor code.
-- Which directories are user app, BSP/driver, algorithm, protocol, or vision code.
-- Main public interfaces the agent should use.
-
-## Runtime
-- Init order.
-- Main loop/task order.
-- Important callback/interrupt dispatch.
-
-## Integration Rules
-- Where new behavior should connect.
-- Where it should not connect.
-- Layering rules that protect the contest project from becoming tangled.
-
-## Verification
-- Minimal build command.
-- Flash/run method if known.
-- Serial or on-board smoke checks.
-- PC-side tests or replay checks if available.
-
-## Guardrails
-- Things not to casually rewrite.
-- Known fragile assumptions, timing constraints, hardware dependencies, or field-test requirements.
-```
+Treat `PROJECT.md` as the current engineering map, not a history log.
 
 Rules:
 
-- Keep each section short.
-- Prefer module-level facts over function internals.
-- Do not explain every function. Use headers and implementation files for function detail.
-- Keep uncertainty explicit but small. Use `TBD` only for facts that affect integration or verification.
-- Remove resolved `TBD` entries instead of preserving old uncertainty.
+- Record only facts valid now.
+- Replace stale facts instead of appending history.
+- Do not record chat summaries, agent reasoning, progress logs, diaries, rejected options, or long TODO lists.
+- Keep recommended plans, pros/cons, rejected options, tradeoff discussion, and verification reasoning in the chat response unless the user explicitly asks for a plan document. Do not copy them into `PROJECT.md`.
+- Keep it under 200 lines; target 80-120 lines.
+- Use `TBD` only for uncertainty that affects integration or verification.
+- If code and documentation conflict, trust current code after checking the executed path.
 
-## Integration Planning
+Write only facts that help future engineering:
 
-Every plan must include these four items:
+- Current contest objective and acceptance boundary.
+- Hardware/module enable and disable boundaries.
+- Peripheral ownership and generated/user-code ownership.
+- State-machine overview index when state machines are part of the contest behavior; put detailed preview/authorization status in `docs/state_machines.html` when more than a tiny state machine is involved.
+- Integration rules.
+- Verification commands or smoke checks.
+- Guardrails that prevent wrong edits.
+
+Use this shape unless the existing `PROJECT.md` is already concise and better:
+
+```md
+# 项目地图
+
+## 目标
+- 当前比赛目标。
+- 明确非目标，如果能防止错误实现。
+
+## 硬件
+- MCU/board。
+- 关键传感器、执行器、camera/vision 模块、通信链路。
+- 关键 UART/TIM/PWM/DMA/GPIO/ADC/encoder 归属。
+- 外设初始化所有权：CubeMX/generated 或 user module，禁止双所有权。
+
+## 代码地图
+- generated/vendor code。
+- user app、BSP/driver、algorithm、protocol、vision code。
+- agent 应使用的主要 public interfaces。
+
+## 运行路径
+- Init order。
+- Main loop/task order。
+- 重要 callback/interrupt dispatch。
+
+## 状态机总览
+- 详表：`docs/state_machines.html`（如状态机不止一个或需要完整转移关系）。
+- 每个状态机一行摘要：owner module、用途、关键 STATUS/overlay/serial 字段。
+- 极小项目可以直接在这里写紧凑状态列表；否则不要把转移表塞进 `PROJECT.md`。
+
+## 接入规则
+- 新行为应该接入哪里。
+- 新行为不应该接入哪里。
+- 分层规则。
+
+## 验证
+- 最小 build command。
+- flash/run method。
+- Serial 或 on-board smoke checks。
+- PC-side tests 或 replay checks。
+
+## 护栏
+- 不要随意重写的部分。
+- 已知 fragile assumptions、timing constraints、hardware dependencies、field-test requirements。
+```
+
+## Integration Plan Contract
+
+Every plan must include:
 
 ```text
-Recommended integration point
-Not recommended integration point
-Short reason
+Recommended plan
+Score impact
+Pros
+Cons / risks
+When to choose it
+Field-test path
+Fallback
+Rejected or risky integration point
+Why it is rejected or risky
 Verification method
 ```
 
-When the user proposes a method, evaluate whether it fits the current map. If a lighter, safer, or more verifiable method exists, provide it.
+This contract is for the chat response, not `PROJECT.md`, code comments, or generated docs unless the user explicitly asks for a plan artifact.
 
-Offer:
+Offer one recommended plan by default, but always state its pros and cons. Add at most one viable alternative when the tradeoff is materially different. Do not list many options by default.
 
-- One recommended plan.
-- At most one alternative plan when it materially helps.
+Do not present the recommended plan as cost-free. Even the best plan must include tradeoffs such as implementation cost, verification burden, hardware risk, timing risk, maintainability cost, or field-debug impact.
 
-Do not list many options by default.
+When an alternative plan is included, give the same tradeoff treatment: pros, cons/risks, and when to choose it. Do not only explain why it is worse.
 
-Example:
+If a plan does not clearly improve score, reliability, field-tuning speed, or verification confidence, say so and recommend postponing it.
 
-```text
-Recommended: connect the new tuning command in app_bt and call app_track/app_turn parameter setters.
-Not recommended: parse the command directly inside HAL_UARTEx_RxEventCallback or main.c.
-Reason: app_bt owns Bluetooth command parsing; keeping decisions in app modules preserves the current layer split.
-Verification: build, then run PING, GET, SET <param>, STATUS over UART5.
-```
+Challenge methods that would:
 
-## Architecture Protection
-
-Before suggesting code changes, check whether the change would:
-
-- Put business or contest behavior into CubeMX generated sections.
-- Bypass an existing app/BSP interface.
-- Make an ISR or HAL callback do parsing, control decisions, or blocking work.
-- Add a new module that is only a shallow pass-through.
-- Duplicate hardware ownership across modules.
+- Put contest behavior into generated sections.
+- Bypass existing app/BSP/protocol interfaces.
+- Do parsing, control decisions, or blocking work in ISR/HAL callbacks.
+- Add shallow pass-through modules.
+- Duplicate hardware/peripheral ownership.
 - Make verification harder than the current structure.
 
-If the user's requested method would make the structure worse, say so directly and propose the smallest safer path.
+## CubeMX Peripheral Ownership Gate
 
-## Verification Discipline
+Use this gate when a change touches ADC, TIM/HRTIM, UART, GPIO, DMA, NVIC, RCC, MSP, IRQ handlers, or switches between CubeMX-generated and hand-written HAL initialization.
 
-For every planned change, identify the narrowest useful feedback loop:
+For STM32 CubeMX projects, treat `*.ioc`, generated `Core/Src/*`, generated `Core/Inc/*`, and `cmake/stm32cubemx/*` as the source of truth for peripheral initialization.
 
-- Build only, when the change is structural or compile-time.
-- PC-side test/replay, for pure logic, parsers, protocols, PID, state machines, and calibration transforms.
-- Serial smoke check, for Bluetooth/UART command paths.
-- On-board hardware check, for motors, sensors, timers, PWM, DMA, encoders, IMU, camera, and timing behavior.
+Before editing affected paths:
+
+1. Check for generated files such as `adc.c/h`, `tim.c/h`, `hrtim.c/h`, `usart.c/h`, `gpio.c/h`, `dma.c/h`, and `stm32xx_it.c`.
+2. Assign exactly one owner per peripheral:
+   - Generated owner: generated init, handles, MSP, IRQ handlers.
+   - Application owner: business state, control, protection, formatting, public APIs.
+   - Protocol owner: command parsing and calls to public APIs, not duplicate UART init.
+3. If generated files exist or the user says CubeMX generated the code, do not create duplicate HAL handles, MSP init functions, IRQ handlers, or full peripheral init functions in user modules.
+4. User modules may use generated handles such as `hadc1`, `htimx`, `hhrtim1`, and `huartx`; include generated headers and do not redefine handles.
+5. Keep `MX_*_Init()` calls in `main.c` or the existing generated initialization path.
+6. If a required generated file is missing, stop and tell the user to regenerate CubeMX code before implementation.
+
+Forbidden in app/BSP/user modules when CubeMX owns the peripheral:
+
+- `ADC_HandleTypeDef g_hadc*`
+- `TIM_HandleTypeDef g_htim*`
+- `HRTIM_HandleTypeDef g_hhrtim*`
+- `UART_HandleTypeDef g_huart*`
+- `HAL_*_MspInit`
+- `HAL_*_MspPostInit`
+- duplicate `USARTx_IRQHandler`, `TIMx_IRQHandler`, `DMAx_IRQHandler`
+- full replacement init functions such as `Buck_ADC_Init()`, `Console_UART_Init()`, or `Motor_TIM_Init()`
+
+Focused searches:
+
+```powershell
+rg -n "HandleTypeDef|HAL_.*MspInit|MspPostInit|IRQHandler|MX_.*_Init" Core/Src Core/Inc
+rg -n "ADC_HandleTypeDef|TIM_HandleTypeDef|HRTIM_HandleTypeDef|UART_HandleTypeDef" Core/Src Core/Inc
+```
+
+## CubeMX IOC Workflow
+
+When the user wants peripheral configuration changed through CubeMX:
+
+1. Read the current `.ioc`, relevant generated headers/sources, and runtime entrypoint.
+2. Edit `.ioc` only for narrow, reviewable changes with a clear existing key/value pattern.
+3. For clock tree changes, complex HRTIM/DMA/ADC trigger chains, or pin conflicts, prefer CubeMX-recognized keys from the current project or local STM32Cube examples before editing. Use focused searches such as:
+
+```powershell
+rg -n "ExternalTrigConv=.*HRTIM|HAL_HRTIM_ADCTriggerConfig|HRTIM1\.ADCTrigger" "$env:USERPROFILE\STM32Cube\Repository" -g "*.ioc" -g "*.c" -g "*.h"
+```
+
+4. After editing `.ioc`, run CubeMX generation yourself when CubeMX is installed locally. Do not ask the user to regenerate only because the file was changed.
+5. Locate CubeMX in this order:
+   - `$env:STM32CubeMX_PATH`
+   - known local install paths such as `E:\stm32cubemx\stm32cubemx`
+   - project or machine documentation
+6. Generate through CubeMX CLI with a temporary script:
+
+```text
+config load "<absolute\path\project.ioc>"
+project generate
+exit
+```
+
+```powershell
+& "$env:STM32CubeMX_PATH\jre\bin\java.exe" -jar "$env:STM32CubeMX_PATH\STM32CubeMX.exe" -q "<absolute\path\script.txt>"
+```
+
+7. Delete temporary CubeMX scripts after generation and verification unless the user asked to keep them.
+8. Do not manually recreate generated files or patch generated sections outside `USER CODE BEGIN/END` to compensate for missing or rejected generation.
+9. If CubeMX CLI removes the expected `.ioc` keys, reports an error, or generated code does not contain the expected peripheral setup, conclude that CubeMX did not accept the configuration. Return to CubeMX GUI or find legal `.ioc` keys; do not hand-patch generated code as a substitute.
+10. After generation, inspect the generated files, `MX_*_Init()` calls, interrupt ownership, and build output before continuing application edits. For ADC/HRTIM/DMA changes, specifically check `adc.c/h`, `hrtim.c/h`, `dma.c/h`, `stm32xx_it.c`, `main.c` init order such as `MX_DMA_Init()` before `MX_ADC*_Init()`, and the narrowest project build command.
+
+## Verification
+
+For every planned change, choose the narrowest useful feedback loop:
+
+- Build only: structural or compile-time changes.
+- PC-side test/replay: pure logic, parsers, protocols, PID, state machines, calibration transforms.
+- Serial smoke check: Bluetooth/UART command paths.
+- On-board hardware check: motors, sensors, timers, PWM, DMA, encoders, IMU, camera, timing behavior.
 
 Do not claim verification that was not run. If hardware is required, state the exact on-board check the user should perform.
 
 ## Output Style
 
-Keep results short and operational.
+Keep output short and operational.
 
-When only mapping:
-
-```text
-PROJECT.md updated.
-Current map: ...
-Unclear facts: ...
-Next useful step: ...
-```
-
-When planning a change:
+Mapping:
 
 ```text
-PROJECT.md updated or unchanged.
-Recommended integration point: ...
-Not recommended: ...
-Reason: ...
-Verification: ...
-Awaiting confirmation before code edits.
+PROJECT.md 已更新/保持不变。
+当前地图：...
+不明确事实：...
+下一步：...
 ```
 
-When asked to implement after confirmation, continue to protect `PROJECT.md`: update it only if current project facts changed.
+Planning:
+
+```text
+PROJECT.md 已更新/保持不变。
+推荐方案：...
+得分/比赛影响：...
+优点：...
+缺点/风险：...
+适用条件：...
+最快上板验证：...
+保底/降级方案：...
+不建议的接入点：...
+不建议原因：...
+备选方案：...（仅当权衡明显不同时）
+备选优点：...
+备选缺点/风险：...
+备选适用条件：...
+验证：...
+等待明确代码编辑确认。（仅当当前消息未授权编辑代码）
+```
+
+Implementation:
+
+```text
+已实现：...
+已验证：...
+仍需硬件检查：...
+```

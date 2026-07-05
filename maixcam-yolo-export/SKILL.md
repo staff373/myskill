@@ -3,14 +3,6 @@ name: maixcam-yolo-export
 description: Convert annotated YOLO detection datasets into MaixCAM-ready YOLO model packages. Use when Codex needs to take a labeled dataset through the local Ultralytics training/export workflow and WSL converters, producing best.pt/best.onnx plus MaixPy .mud/.cvimodel files for MaixCAM or MaixCAM-Pro and .mud/.axmodel files for MaixCAM2 deployment.
 ---
 
-## Codex Compatibility Adapter
-
-This skill was imported from a Codex installation and has been adapted for Codex.
-
-- Treat references to "Codex" as references to the active Codex agent when they describe agent behavior, unless the user explicitly asks for Codex CLI files, commands, or plugins.
-- When instructions mention Codex-only tools such as `web.run`, `image_gen`, `spawn_agent`, `wait_agent`, `functions.*`, `multi_tool_use`, or `apply_patch`, use the closest Codex capability available in the current session: `WebSearch`/`WebFetch`, `Read`, `Edit`/`Write`, `Bash`, `Task`/agents, MCP/plugin tools, or local CLI scripts.
-- Resolve bundled files relative to this imported skill directory under `C:\Users\1\.Codex\skills`.
-- If the original skill depends on a Codex plugin runtime that is not installed in Codex, prefer bundled scripts and standard local tools; if no equivalent exists, state the missing runtime clearly before using a fallback.
 # MaixCAM YOLO Export
 
 ## Outcome
