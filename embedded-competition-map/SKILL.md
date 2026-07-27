@@ -1,6 +1,6 @@
 ---
 name: embedded-competition-map
-description: Map and protect lightweight contest embedded projects before structural or code changes. Use for STM32/CubeMX, K230, MaixCAM, MCU robot cars, line-following, motor/PID control, UART/Bluetooth, telemetry/status ownership, timers, DMA, PWM, encoders, IMU/camera, contest requirement docs, PROJECT.md maintenance, peripheral ownership decisions, and choosing safe firmware integration points.
+description: Map and protect lightweight contest embedded projects before structural or code changes. Use for STM32/CubeMX, MSPM0/SysConfig, FreeRTOS/CMSIS-RTOS, K230, MaixCAM, MCU robots, motor/PID control, UART/Bluetooth, telemetry/status ownership, tasks, queues, timers, DMA, PWM, encoders, IMU/camera, PROJECT.md maintenance, peripheral and IRQ ownership decisions, and choosing safe firmware or RTOS integration points.
 ---
 
 # Embedded Competition Map
@@ -22,6 +22,8 @@ This is not a PRD, ADR, issue tracker, project diary, or full architecture docum
 
 - If a state machine is involved, use this skill first to decide ownership and integration point, then use `embedded-state-machine`.
 - If telemetry, STATUS fields, streams, or transition events are involved, use this skill first to identify the data owner, formatter/transport owner, current command grammar, and generated/user-code boundary, then use `embedded-telemetry` for the field contract.
+- If a new project is RTOS-first or the task/IPC runtime needs construction or repair, use this skill to recover hardware, generated-code, module, IRQ, and build ownership, then use `embedded-competition-rtos` to design the runtime contract.
+- This skill records executed task, IPC, and scheduler ownership when already present. It does not invent task counts, priorities, stack sizes, or queue semantics; those belong to `embedded-competition-rtos`.
 - If `PROJECT.md` exists, read it before opening implementation files.
 - If the request is only discussion, diagnosis, or review, stay read-only unless the user explicitly asks to update the map.
 - If the user explicitly asks to implement or edit files in the latest message, you may proceed after the map and integration point are clear. Do not require a second confirmation solely because this skill is active.
@@ -72,12 +74,12 @@ Read only enough to map the current project. Do not scan broad personal director
    - Extract current target, constraints, scoring/acceptance, disabled hardware/modules, and verification clues.
 
 4. Build and generator entrypoints
-   - Inspect `CMakeLists.txt`, `CMakePresets.json`, `*.ioc`, `*.uvprojx`, `.project`, `.cproject`, Makefiles, flash scripts, and VSCode tasks.
+   - Inspect `CMakeLists.txt`, `CMakePresets.json`, `*.ioc`, `*.syscfg`, `*.uvprojx`, `.project`, `.cproject`, Makefiles, linker command files, flash scripts, and VSCode tasks.
    - Use these to identify the active target and generated/user source boundaries.
 
 5. Runtime entrypoints
-   - Inspect `Core/Src/main.c`, `main.cpp`, `App_Init`, `App_RunOnce`, loop functions, task startup, and scheduler paths.
-   - Identify init order, poll order, and callback dispatch.
+   - Inspect `Core/Src/main.c`, `main.cpp`, `App_Init`, `App_RunOnce`, loop functions, `FreeRTOSConfig.h`, `app_freertos.*`, CMSIS-RTOS startup, task creation, and scheduler paths.
+   - Identify init order, poll/task order, scheduler startup, and callback dispatch.
 
 6. User-owned modules
    - List directories such as `app_*`, `bsp_*`, `driver_*`, `module_*`, `User`, `Src`, `Inc`, `vision_*`, and `protocol_*`.
@@ -90,6 +92,20 @@ Read only enough to map the current project. Do not scan broad personal director
 
 8. Verification clues
    - Look for build, flash, smoke, serial, test, verify, replay, fixture, and calibration scripts.
+   - For RTOS projects, locate map/link reports, runtime diagnostics, stack high-water checks, deadline/overrun counters, queue drops, and scheduler exception ownership checks.
+
+## RTOS Mapping Boundary
+
+When an RTOS runtime exists or is the requested baseline, record only source-backed facts needed by `embedded-competition-rtos`:
+
+- Kernel and port version, configuration owner, tick source/rate, allocation mode, enabled hooks, and timer/Idle task behavior.
+- Task name, owner responsibility, priority, activation, period/deadline, initial stack with explicit unit, and ready/fault behavior.
+- Queue, notification, mailbox, snapshot, event group, semaphore, and mutex producer/consumer ownership.
+- Cross-task writable calls, shared mutable globals, critical sections, and versioned read-only snapshots.
+- IRQ owner, priority, `...FromISR()` use, and `SysTick/PendSV/SVC` ownership.
+- Linked Flash/RAM, reserved stacks/heaps/pools, runtime high-water/CPU/task-age evidence, and unresolved hardware checks.
+
+Do not normalize a working RTOS project into a fixed five-task model. Hand the facts and contest timing requirements to `embedded-competition-rtos` for design decisions.
 
 ## Goal Clarification
 
@@ -177,7 +193,7 @@ Use this shape unless the existing `PROJECT.md` is already concise and better:
 
 ## 运行路径
 - Init order。
-- Main loop/task order。
+- Main loop/task order；RTOS 项目记录 scheduler、任务所有权、周期/触发和 IPC 摘要。
 - 重要 callback/interrupt dispatch。
 
 ## 状态机总览
@@ -233,6 +249,8 @@ Challenge methods that would:
 - Put contest behavior into generated sections.
 - Bypass existing app/BSP/protocol interfaces.
 - Do parsing, control decisions, or blocking work in ISR/HAL callbacks.
+- Let multiple tasks write the same subsystem or use a mutex to hide missing ownership.
+- Add one task per module/state, unbounded task work, or dynamic RTOS allocation without a resource and failure contract.
 - Add shallow pass-through modules.
 - Duplicate hardware/peripheral ownership.
 - Make verification harder than the current structure.
@@ -315,6 +333,7 @@ For every planned change, choose the narrowest useful feedback loop:
 - PC-side test/replay: pure logic, parsers, protocols, PID, state machines, calibration transforms.
 - Serial smoke check: Bluetooth/UART command paths.
 - On-board hardware check: motors, sensors, timers, PWM, DMA, encoders, IMU, camera, timing behavior.
+- RTOS check: clean-build map ownership, static object budget, task stack high-water, deadline misses, queue drops, disconnect behavior, and worst-load control timing.
 
 Do not claim verification that was not run. If hardware is required, state the exact on-board check the user should perform.
 

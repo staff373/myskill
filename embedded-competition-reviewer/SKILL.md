@@ -1,6 +1,6 @@
 ---
 name: embedded-competition-reviewer
-description: Use when the user wants strict engineering review, contest strategy review, feature triage, project direction critique, observability triage, or help avoiding weak embedded competition decisions before implementation. Triggers include feeling lost or tired in an embedded contest project, asking whether a feature or approach is worth doing, wanting AI to challenge rather than follow the user's idea, checking whether hardware capability is enough, or deciding what to verify first. Use before embedded-competition-map, embedded-state-machine, embedded-telemetry, and agent-mcu-tuner when goal, feasibility, or direction is uncertain.
+description: Use when the user wants strict engineering review, contest strategy review, feature or RTOS-architecture triage, project direction critique, observability triage, or help avoiding weak embedded competition decisions before implementation. Triggers include feeling lost or tired in an embedded contest project, asking whether a feature or task topology is worth doing, wanting AI to challenge rather than follow the user's idea, checking whether hardware capability is enough, or deciding what to verify first. Use before embedded-competition-map, embedded-competition-rtos, embedded-state-machine, embedded-telemetry, and agent-mcu-tuner when goal, feasibility, or direction is uncertain.
 ---
 
 # Embedded Competition Reviewer
@@ -24,6 +24,7 @@ Act like a contest embedded engineering lead:
 Use this skill before:
 
 - `embedded-competition-map`, when the project goal, feature priority, ownership, or verification path is not yet clear.
+- `embedded-competition-rtos`, when a greenfield contest runtime needs its task count, timing domains, resource budget, IPC, or diagnostic scope reviewed before implementation.
 - `embedded-state-machine`, when the behavior may need explicit states but the owner module, acceptance criteria, or feasibility is still uncertain.
 - `embedded-telemetry`, when the field-debugging question, telemetry value, protocol compatibility, or measurable evidence is unclear.
 - `agent-mcu-tuner`, when the tuning target, safety boundary, or required confirmed telemetry is unclear.
@@ -31,6 +32,7 @@ Use this skill before:
 After this review:
 
 - If the direction is valid, hand off to `embedded-competition-map` for project structure and integration points.
+- If a capable greenfield project is RTOS-first, hand off from the map to `embedded-competition-rtos` for the smallest bounded runtime; do not reopen bare metal versus RTOS without a measured constraint.
 - If the behavior is nontrivial, hand off to `embedded-state-machine` for states, transitions, observability, and verification.
 - If the direction needs new or changed stable fields, hand off to `embedded-telemetry` after the project owner and protocol boundary are mapped.
 - If confirmed telemetry and runtime-safe parameters already exist, hand off to `agent-mcu-tuner` for trials.
@@ -52,6 +54,8 @@ What should not be built yet?
 
 Accept the user's plan only after it passes the review gates below.
 
+For a project explicitly scoped as RTOS-first, review how much RTOS is needed, not whether the team should return to a superloop. Challenge task proliferation, unbounded IPC, unsafe priority choices, and missing diagnostics rather than treating the kernel itself as the feature risk.
+
 ## Five Review Gates
 
 Every nontrivial contest idea must pass these gates before implementation advice:
@@ -63,11 +67,13 @@ Every nontrivial contest idea must pass these gates before implementation advice
 
 2. Feasibility gate
    - Are the MCU, sensors, actuators, camera, compute budget, timing, memory, and power good enough?
+   - Do the kernel, task stacks, queues, protocol buffers, and worst-case task work fit with measured headroom?
    - Are the required libraries, toolchains, models, calibration data, and test equipment available?
    - Is the user's current skill/time enough to finish and debug it before the contest?
 
 3. Ownership gate
    - Which layer owns the behavior?
+   - In an RTOS project, which single task owns each writable subsystem and how do other tasks request changes?
    - What must not go into `main.c`, ISR, HAL callbacks, generated CubeMX code, or low-level BSP?
    - Is there an existing module boundary that should be reused?
 
@@ -76,6 +82,7 @@ Every nontrivial contest idea must pass these gates before implementation advice
    - What serial `STATUS` output, display line, log, LED, or PC replay is needed?
    - Which existing field names and command/protocol conventions must be preserved?
    - If it fails on the field, how will the user know why?
+   - For RTOS runtime failures, can the field check ready/fault, task age, stack watermarks, deadline misses, and relevant queue drops without disturbing control timing?
 
 5. Verification gate
    - What is the smallest useful proof before putting it on the full robot?
@@ -91,6 +98,7 @@ Always check whether the solution fits the user's reality.
 Consider:
 
 - Board and MCU class: clock speed, RAM, Flash, timers, ADC, DMA, UART count, PWM channels.
+- RTOS budget: task count, initial/measured stack, static IPC storage, scheduling load, interrupt priorities, and kernel exception ownership.
 - Sensor quality: update rate, noise, latency, calibration stability, mounting repeatability.
 - Actuator limits: motor response, driver current, encoder availability, mechanical slip, battery sag.
 - Vision limits: camera resolution, frame rate, lighting, model size, inference speed, target distance.
@@ -110,10 +118,10 @@ This is likely too much for the current device/time budget. Use a deterministic 
 Challenge the user's direction when it shows any of these signs:
 
 - It optimizes an unmeasured bottleneck.
-- It adds AI/vision/RTOS/complex algorithms before a deterministic baseline works.
+- It adds AI/vision, excessive tasks, unbounded IPC, dynamic allocation, or complex algorithms before a deterministic scoring baseline works. An RTOS-first baseline is not a violation by itself.
 - It hides failure reasons instead of improving observability.
 - It relies on manual tuning without a repeatable test loop.
-- It moves contest behavior into `main.c`, ISR, HAL callbacks, generated code, or BSP.
+- It moves contest behavior into `main.c`, ISR, HAL callbacks, generated code, BSP, or the wrong owner task.
 - It requires hardware performance the current equipment likely cannot provide.
 - It increases integration risk close to the contest.
 - It solves a nice-to-have while core scoring behavior remains unstable.
@@ -156,7 +164,7 @@ For an idea that passes review:
 不推荐接入点：...
 状态/观测要求：...
 最小验证：...
-下一步使用：embedded-competition-map / embedded-state-machine / embedded-telemetry / agent-mcu-tuner
+下一步使用：embedded-competition-map / embedded-competition-rtos / embedded-state-machine / embedded-telemetry / agent-mcu-tuner
 ```
 
 For an idea that fails review:

@@ -1,6 +1,6 @@
 ---
 name: embedded-telemetry
-description: Design, implement, review, or refactor lightweight embedded telemetry and serial/Bluetooth observability for STM32, MSPM0, ESP32, MaixCAM, MCU robots, state machines, IMUs, sensors, actuators, vision, control loops, and communication links. Use when adding or changing STATUS/query fields, state transition enter/exit events, periodic streams, health counters, valid/stale semantics, field names, units, scales, or producer-side instrumentation while preserving the project's existing command syntax and wire protocol. Do not use for live parameter tuning when suitable telemetry already exists; use agent-mcu-tuner.
+description: Design, implement, review, or refactor lightweight task-safe embedded telemetry and serial/Bluetooth observability for bare-metal or RTOS-first STM32, MSPM0, ESP32, MaixCAM, MCU robots, state machines, IMUs, sensors, actuators, vision, control loops, communication links, and RTOS health. Use when adding or changing STATUS/query fields, transition events, periodic streams, task/queue diagnostics, command completion, snapshots, valid/stale semantics, names, units, scales, or producer-side instrumentation while preserving the project's command syntax and wire protocol. Do not use for live tuning when suitable telemetry already exists; use agent-mcu-tuner.
 ---
 
 # Embedded Telemetry
@@ -24,6 +24,7 @@ Do not add telemetry merely because a value exists in memory. Every stable field
 
 - Read `PROJECT.md` first when present.
 - Use `embedded-competition-map` first when the active project, UART owner, protocol owner, module owner, or generated/user-code boundary is unclear.
+- Use `embedded-competition-rtos` first when task ownership, cross-task IPC, snapshot publication, owner-command completion, queue/drop behavior, or required RTOS health facts are unclear.
 - Use `embedded-state-machine` for state design and transition coverage; use this skill for the state machine's field contract and lifecycle output.
 - Use `maixcam-vision-competition` for vision-domain meaning and board APIs; use this skill for stable telemetry naming, freshness, output mode, and protocol compatibility.
 - Use `agent-mcu-tuner` only after the required producer fields and command syntax are confirmed. Do not let tuning invent firmware fields.
@@ -47,6 +48,7 @@ Before proposing a field, record:
 - Producer cadence/jitter versus consumer stale/online timeouts, including channels updated by different frame types.
 - Sequence ownership, reset/wrap behavior, and whether command, stream, frame, and event sequences are distinct.
 - Current formatter/transport owner and ISR/callback boundaries.
+- In RTOS projects, producer task, snapshot owner, formatter task, transport task, IPC path, and whether the observed value is coherent across fields.
 
 Trust the executed parser and formatter over stale documentation. Treat examples, backups, generated output, and unused code as candidates only.
 
@@ -76,6 +78,7 @@ Choose only the modes needed by the task:
 - **State lifecycle event**: compact state-machine `EXIT` and `ENTER` context at real runtime transitions.
 - **Periodic stream**: time-series values needed for control, sensor, or tuning analysis. Keep it opt-in and rate-limited.
 - **Fault/health event**: sparse communication faults, timeouts, overflows, drops, invalidation, or recovery.
+- **RTOS health snapshot**: bounded ready/fault, task age/stack/deadline, and queue/drop evidence needed to prove the contest runtime.
 
 Do not turn every snapshot field into a stream and do not turn every variable update into an event.
 
@@ -114,16 +117,32 @@ At minimum, settle the field name, owner/source, meaning, type, unit, validity, 
 
 Do not require a project manifest for a small field set. Produce a compact contract in chat or the user-requested design artifact. Add a project-local catalog only when the project already uses one, the user asks for one, or the field set is large enough to prevent repeated rediscovery.
 
+## RTOS Telemetry Contract
+
+Apply these rules only when an RTOS runtime is active:
+
+- Name the data owner separately from the formatter and transport owners. Do not make CommTask the semantic owner merely because it prints the field.
+- Publish coherent read-only snapshots with a version/sequence and publish time when several fields must describe one owner state.
+- Define the snapshot copy mechanism and critical-section bound; do not expose partially updated structs across tasks.
+- Keep producer cadence separate from query or stream cadence. Compute freshness from the producer publish/sample time.
+- For commands, distinguish parser acceptance, queue acceptance, owner application, physical completion, timeout/cancellation, and transport completion. Expose only the stages needed by the consumer.
+- For latest-value mailboxes, document overwrite semantics. For ordered queues, document depth, full policy, drop counter, and whether emergency events can displace ordinary events.
+- Treat notification coalescing as loss of multiplicity unless a separate counter or queue preserves occurrences.
+- Select RTOS health fields from the actual debugging question: ready/fault, priority/state, CPU share, stack free/high-water with explicit unit, last-run age, deadline misses, queue drops, owner busy/timeout, or stale snapshot.
+- Keep RTOS diagnostics query-based or rate-limited by default. Do not stream every task field during control trials.
+
 ## Implementation Boundaries
 
 - Keep domain meaning and source data with the owner module.
-- Reuse existing public snapshot/status APIs and transport writers.
-- Let the command router call public APIs; do not let it mutate private module state.
+- Reuse existing public snapshot/status APIs and transport writers. In RTOS projects, copy owner-published snapshots rather than reading mutable private state from another task.
+- Let the command router use documented public command/query boundaries; do not let it mutate private module state.
+- When the router is not the state owner, enqueue a bounded command and correlate the owner result; do not call writable APIs across task ownership.
 - Keep byte collection and timestamps in ISR/HAL callbacks. Do not parse, format, allocate, or block there.
 - Use fixed-size buffers/queues appropriate to the project. Expose drop/overflow counts when loss matters.
 - Default continuous telemetry to off unless the current project explicitly requires an always-on link.
 - Preserve control-loop cadence; telemetry must not become the control loop.
 - For a blocking writer, bound lines drained per poll/task run and verify worst-case control-loop jitter.
+- Keep formatting and blocking transport outside high-priority control/sensor tasks. Bound message copies and drain work per activation.
 - Keep debug text separate from machine-consumed board-to-board frames when the current protocol separates them.
 
 ## Protocol Compatibility Gate
@@ -140,11 +159,11 @@ Use the narrowest useful loop, then broaden with risk:
 
 1. Static check: every new field has one meaning, owner, type, unit, validity rule, and consumer.
 2. Naming check: no synonym, duplicate owner prefix, unit collision, or query/stream spelling drift.
-3. Host test: formatter truncation, parser compatibility, producer-cadence/stale boundaries, sequence lifecycle, transition pairing, rate limiting, and drop counting.
+3. Host test: formatter truncation, parser compatibility, producer-cadence/stale boundaries, snapshot coherence/version wrap, command completion, sequence lifecycle, transition pairing, mailbox/queue loss semantics, rate limiting, and drop counting.
 4. Build check: active target compiles without generated-code ownership changes.
 5. Serial smoke: old commands still work; new output is off by default where required; line endings and prefixes are unchanged.
 6. On-board check: normal, timeout, user-stop, invalid/stale, disconnect/recovery, and overflow paths relevant to the task.
-7. Bandwidth/timing check: calculate approximate serial load, blocking time, and per-poll drain cost; confirm they leave control/debug headroom.
+7. Bandwidth/timing check: calculate approximate serial load, queue copy/formatting cost, blocking time, and per-poll/task drain cost; confirm they leave control/debug headroom and do not create deadline misses.
 
 Do not claim hardware verification unless it was run. State the exact remaining on-board checks.
 

@@ -1,12 +1,13 @@
 # myskill
 
-Personal Codex skills packaged from `C:\Users\1\.codex\skills`.
+Personal Codex skills for embedded competition workflows, packaged from `C:\Users\1\.codex\skills`.
 
 ## Included Skills
 
 - `agent-mcu-tuner`
 - `embedded-competition-map`
 - `embedded-competition-reviewer`
+- `embedded-competition-rtos`
 - `embedded-state-machine`
 - `embedded-telemetry`
 - `maixcam-vision-competition`

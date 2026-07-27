@@ -1,4 +1,4 @@
 interface:
   display_name: "Embedded Competition Map"
-  short_description: "Map embedded ownership and protocol boundaries"
-  default_prompt: "Use $embedded-competition-map to map this contest firmware ownership, command protocol, telemetry boundary, and safe integration points before editing."
+  short_description: "Map hardware, task, IRQ, and protocol ownership"
+  default_prompt: "Use $embedded-competition-map to map this contest firmware hardware, generated code, task, IRQ, protocol, and verification ownership before editing."

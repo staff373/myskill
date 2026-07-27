@@ -11,6 +11,7 @@ This skill complements:
 
 - `embedded-competition-reviewer`: challenge weak contest direction when the MaixCAM work may be a distraction.
 - `embedded-competition-map`: record hardware, model, UART, and integration boundaries.
+- `embedded-competition-rtos`: define the MCU communication owner, bounded vision-to-Mission handoff, snapshot/event freshness, and overflow behavior in RTOS-first firmware.
 - `embedded-state-machine`: consume vision results or design small MaixCAM command/status states.
 - `embedded-telemetry`: preserve stable field names, validity/freshness, output modes, and the existing MCU-facing protocol.
 
@@ -24,6 +25,8 @@ This skill complements:
 - Before adding a stable field, reuse the project's existing spelling, abbreviation, unit convention, and tuple/axis representation. Keep one name for one meaning across overlay, status, stream, and MCU output.
 - Every MCU-facing output must define its project-specific protocol fields, units, valid/invalid semantics, refresh rate, and stale behavior. Use `embedded-telemetry` when designing or changing that contract; do not require one fixed protocol format for all projects.
 - Keep control decisions in the control owner. MaixCAM usually detects, displays status, sends results, and receives simple commands; STM32/app state machines usually decide motion and actions.
+- For an RTOS-first MCU, MaixCAM remains unaware of task topology. Let the MCU CommTask own byte/frame parsing, then publish a bounded event or versioned read-only result to MissionTask; do not let UART callbacks or CommTask mutate the mission/control state directly.
+- Define whether vision delivery preserves every event or only the latest result. Include queue/full or overwrite behavior, frame sequence, producer timestamp, stale threshold, and restart/session handling in the MCU integration contract.
 - Keep code competition-style: direct, small, easy to edit, with tunable constants near the top, clear overlay/status output, and minimal abstraction. Avoid enterprise-style frameworks, generic engines, and over-defensive plumbing.
 - When the user asks for code examples but has not authorized file edits, provide runnable MaixPy snippets inline and the minimum field checks; do not write files.
 - When the user clearly authorizes implementation, provide a concrete patch or edit files directly, then report the minimum field checks.
@@ -84,6 +87,7 @@ Load only the reference that matches the current task.
    - Input: resolution, format, ROI, model path, thresholds.
    - Output: existing field vocabulary first, then only required project-specific fields, units, confidence/valid semantics, stale/invalid behavior.
    - Timing: target FPS, max acceptable latency, timeout.
+   - MCU RTOS handoff when applicable: Comm owner, Mission-facing event/snapshot, freshness, sequence, overflow, and safe behavior on disconnect.
 6. Implement MaixCAM runtime code using official MaixPy APIs, short helpers, and field-tunable constants.
 7. Verify in layers:
    - PC replay or still-image test for image logic when practical.

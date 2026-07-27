@@ -1,4 +1,4 @@
 interface:
   display_name: "Embedded State Machine"
-  short_description: "Design observable embedded state machines"
-  default_prompt: "Use $embedded-state-machine to design or refactor this embedded state machine, including ownership, complete transitions, status, and necessary enter/exit telemetry."
+  short_description: "Design task-owned observable state machines"
+  default_prompt: "Use $embedded-state-machine to design or refactor this task-owned state machine with complete transitions, snapshots, and necessary lifecycle telemetry."
