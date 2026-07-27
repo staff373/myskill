@@ -46,6 +46,13 @@ Re-read/revalidate YAML only when the plan/source changed, firmware was flashed,
 - Route writes through the existing owner task/API; never modify another task's private parameters for speed.
 - Keep source edits, builds, flashes, and persistence within YAML plus the latest explicit user authorization.
 
+## Persistence And PROJECT.md
+
+- Keep trials, rejected values, observed ranges, and rollback history in `mcu_tuning_plan.yaml`, a requested result artifact, or the final report; do not append them to `PROJECT.md`.
+- Write an approved persistent value to the owning source/config file only when authorized and verified.
+- Leave `PROJECT.md` unchanged for ordinary PID, threshold, delay, scale, and calibration tuning.
+- Replace one existing map fact only when the final source-backed value is a contest-critical integration, safety, or verification baseline that future work must know. Never record intermediate values or tuning history there.
+
 ## Runtime Tool
 
 `scripts/run_tuning_plan.py` validates quick/strict plans and supports strict runtime search for `key_value`, `csv`, `json`, and `regex` telemetry, generated metrics, command hooks, steady gates, parameter groups, operating points, stages, and rollback verification.

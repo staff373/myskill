@@ -140,6 +140,10 @@ Keep continuous diagnostics off or rate-limited unless the project requires them
 - Do not duplicate HAL/DriverLib handles, IRQ handlers, scheduler exceptions, or peripheral initialization.
 - Do not hide task ownership behind generic service locators, event buses, or RTOS wrapper frameworks.
 
+## PROJECT.md Backfill
+
+Before finishing authorized implementation, compare the runtime diff with the current `PROJECT.md`. Incrementally update only changed task ownership/topology, priorities or activation contracts, IPC/ISR ownership, allocation mode, startup/fault behavior, linked resource facts, diagnostics, build, or verification paths. Do not rerun a full map when other facts remain valid; use `embedded-competition-map` only if the map is missing, stale beyond the change, or contradictory.
+
 ## Verification
 
 Use this order:

@@ -12,6 +12,21 @@ Use `PROJECT.md` as the current engineering map, not a history log.
 - Index detailed state-machine, protocol, hardware, or verification documents instead of duplicating them.
 - Update only when objective, ownership, hardware, active modules, runtime, protocol, build, or verification facts change.
 
+## Full Map And Incremental Backfill
+
+- Perform a full map for project/template onboarding, missing or stale facts, ownership conflicts, or an unknown integration point.
+- After implementation, compare the actual diff and executed path with the current map.
+- If mapped facts changed, replace only the affected bullets. Do not append a change history or rerun a full map solely for backfill.
+- If unrelated map sections are stale or contradictory, stop incremental editing and perform a focused remap.
+- State-machine detail belongs in its indexed detail file; keep only owner, behavior summary, public observation, and link facts in `PROJECT.md`.
+
+## Tuning Placement
+
+- Keep trial values, rejected candidates, observed ranges, and rollback history in `mcu_tuning_plan.yaml`, a requested tuning result artifact, or the final chat report.
+- Write an approved persistent default to the owning source/config file after authorization and verification.
+- Do not update `PROJECT.md` for ordinary PID, threshold, delay, scale, or calibration trials.
+- Update one existing map fact only when the final source-backed value is itself a contest-critical integration, safety, or verification baseline that future work must know. Replace the old value; never append trial history.
+
 ## Compact Shape
 
 ```md

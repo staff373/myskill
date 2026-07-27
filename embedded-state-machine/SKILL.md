@@ -112,6 +112,10 @@ Use lifecycle output only for real runtime transitions. Ordinary IMU, sensor, ac
 - State changes inside ISR, HAL callback, parser, generated code, or BSP.
 - Hidden stop reason, timeout, dependency freshness, or completion status.
 
+## PROJECT.md Backfill
+
+Before finishing authorized implementation, update only affected map facts when state-machine owner/task, public API, main behavior summary, detail-document index, runtime integration, stable observation boundary, or verification path changed. Put detailed states/transitions in the indexed state-machine document, not `PROJECT.md`. Leave the map unchanged for threshold/delay tuning, internal helper changes, or bug fixes that preserve the public behavior shape. A full remap is unnecessary unless broader map facts are stale or conflicting.
+
 ## Verification
 
 - Host: transition table, event order, timeout wrap, counters, parameter bounds, stop/fault, and pure logic.

@@ -91,6 +91,14 @@ Keep the map current and under 200 lines when practical. Record facts valid now,
 
 Update the map when ownership, hardware, active modules, runtime topology, protocols, build/flash path, or verification facts change. Do not churn it for threshold tuning or local code changes that preserve those contracts.
 
+## Mapping Closure
+
+- Use this skill for a full map when onboarding, facts are missing/stale, or ownership/integration is unclear.
+- After authorized implementation, the active implementation skill must compare the diff with `PROJECT.md` and incrementally update only affected hardware, ownership, active-module, runtime/task, stable protocol, build, or verification facts.
+- Incremental backfill does not require loading or rerunning this full mapping skill when the remaining map is valid.
+- If the implementation exposes broader stale or contradictory map facts, stop the backfill and use this skill for a focused remap.
+- Leave `PROJECT.md` unchanged for tuning trials, rejected values, local fixes, comments, formatting, or internal refactors that preserve mapped contracts.
+
 ## Peripheral And Generator Gate
 
 - Treat active CubeMX/SysConfig/generated peripheral files as the initialization source of truth.

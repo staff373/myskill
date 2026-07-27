@@ -82,6 +82,8 @@ The current runtime loads `nn.YOLO11` and expects these model names unless edite
 
 Read `references/runtime-contract.md` before deploying into the MaixCAM app.
 
+Training, export, and conversion alone do not update `PROJECT.md`. When a generated artifact is actually deployed and changes the active model filename, labels, input shape, runtime API, or verification path, complete that deployment through `maixcam-vision-competition` and incrementally backfill only the affected map facts.
+
 ## Skill Scripts
 
 Use these helper scripts only for the gaps around the existing toolchain:

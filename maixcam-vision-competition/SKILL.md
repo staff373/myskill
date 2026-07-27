@@ -56,6 +56,10 @@ Load only the reference matching the task:
 6. Implement with official APIs, short helpers, tunable constants, and useful overlay/status.
 7. Verify PC images/replay when practical, then board display, serial protocol, and robot behavior under latency, lighting, blur, disconnect, and invalid-result conditions.
 
+## PROJECT.md Backfill
+
+Before finishing authorized implementation, update only affected map facts when the active board, model/input contract, UART/pins/baud, MCU protocol, MaixCAM/Comm/Mission ownership, stale/disconnect behavior, deployment path, or verification method changed. Leave the map unchanged for threshold tuning, overlay-only edits, local image-processing refactors, or experimental model results that are not deployed. Use a full map only when broader project facts are missing or stale.
+
 ## Output
 
 Report board, chosen vision path, official APIs, runtime inputs, output protocol/freshness, expected FPS/latency risk, implementation boundary, and the minimum PC/board/serial/robot verification. List only missing facts that change the solution.

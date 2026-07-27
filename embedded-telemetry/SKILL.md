@@ -153,6 +153,10 @@ Never impose universal `TM_ON`, `TM_OFF`, `DAT`, JSON, CSV, or binary commands. 
 
 When a consumer is positional or externally maintained, require a versioned/new message type or verified append compatibility before adding fields.
 
+## PROJECT.md Backfill
+
+Before finishing authorized implementation, update only affected map facts when telemetry changes the data/formatter/transport owner, stable command or framing contract, cross-task observation boundary, required state-machine observation summary, or verification method already represented by the map. Do not catalog every field or sample in `PROJECT.md`; keep detailed field contracts in source/protocol documentation or the requested artifact. Leave the map unchanged for temporary diagnostics, stream-rate trials, and value-only tuning. Use a full map only when broader facts are missing, stale, or contradictory.
+
 ## Verification
 
 Use the narrowest useful loop, then broaden with risk:
