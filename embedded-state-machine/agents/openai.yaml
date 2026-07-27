@@ -1,4 +1,4 @@
 interface:
   display_name: "Embedded State Machine"
-  short_description: "Design observable embedded C state machines."
-  default_prompt: "Use $embedded-state-machine to design or refactor a lightweight embedded C state machine, keep PROJECT.md as a short factual index, and avoid scattered flags, HAL callback business logic, or duplicate CubeMX initialization."
+  short_description: "Design observable embedded state machines"
+  default_prompt: "Use $embedded-state-machine to design or refactor this embedded state machine, including ownership, complete transitions, status, and necessary enter/exit telemetry."

@@ -1,4 +1,4 @@
 interface:
   display_name: "Embedded Competition Map"
-  short_description: "Map ownership, states, and CubeMX boundaries."
-  default_prompt: "Use $embedded-competition-map to read this embedded project narrowly, update PROJECT.md only when appropriate, keep it factual and compact, and protect CubeMX peripheral ownership before code edits."
+  short_description: "Map embedded ownership and protocol boundaries"
+  default_prompt: "Use $embedded-competition-map to map this contest firmware ownership, command protocol, telemetry boundary, and safe integration points before editing."

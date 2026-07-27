@@ -1,6 +1,6 @@
 ---
 name: embedded-competition-map
-description: Map and protect lightweight contest embedded projects before structural or code changes. Use for STM32/CubeMX, K230, MaixCAM, MCU robot cars, line-following, motor/PID control, UART/Bluetooth, timers, DMA, PWM, encoders, IMU/camera, contest requirement docs, PROJECT.md maintenance, peripheral ownership decisions, and choosing safe firmware integration points.
+description: Map and protect lightweight contest embedded projects before structural or code changes. Use for STM32/CubeMX, K230, MaixCAM, MCU robot cars, line-following, motor/PID control, UART/Bluetooth, telemetry/status ownership, timers, DMA, PWM, encoders, IMU/camera, contest requirement docs, PROJECT.md maintenance, peripheral ownership decisions, and choosing safe firmware integration points.
 ---
 
 # Embedded Competition Map
@@ -21,6 +21,7 @@ This is not a PRD, ADR, issue tracker, project diary, or full architecture docum
 ## Coordination
 
 - If a state machine is involved, use this skill first to decide ownership and integration point, then use `embedded-state-machine`.
+- If telemetry, STATUS fields, streams, or transition events are involved, use this skill first to identify the data owner, formatter/transport owner, current command grammar, and generated/user-code boundary, then use `embedded-telemetry` for the field contract.
 - If `PROJECT.md` exists, read it before opening implementation files.
 - If the request is only discussion, diagnosis, or review, stay read-only unless the user explicitly asks to update the map.
 - If the user explicitly asks to implement or edit files in the latest message, you may proceed after the map and integration point are clear. Do not require a second confirmation solely because this skill is active.
@@ -81,6 +82,7 @@ Read only enough to map the current project. Do not scan broad personal director
 6. User-owned modules
    - List directories such as `app_*`, `bsp_*`, `driver_*`, `module_*`, `User`, `Src`, `Inc`, `vision_*`, and `protocol_*`.
    - Prefer headers first. Open implementations only when relevant.
+   - When observability is in scope, identify existing public status APIs, formatters, stream controls, transport writers, and stable field vocabulary without designing new fields here.
 
 7. Interrupt and callback paths
    - Use focused searches for `IRQHandler`, `Callback`, `HAL_UART`, `HAL_TIM`, `ReceiveToIdle`, `DMA`, `EXTI`, `RxCplt`, and `ErrorCallback`.

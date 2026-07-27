@@ -1,0 +1,4 @@
+interface:
+  display_name: "Embedded Telemetry"
+  short_description: "Design compatible embedded telemetry contracts"
+  default_prompt: "Use $embedded-telemetry to design or implement telemetry fields while preserving existing command and field naming conventions."

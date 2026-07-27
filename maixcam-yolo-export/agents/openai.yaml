@@ -1,4 +1,0 @@
-interface:
-  display_name: "MaixCAM YOLO Export"
-  short_description: "Train and export YOLO datasets into MaixCAM-ready model files."
-  default_prompt: "Use this skill to turn an annotated dataset into YOLO training outputs and MaixCAM-ready MUD model files."

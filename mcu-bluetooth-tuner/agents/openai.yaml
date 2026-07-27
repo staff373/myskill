@@ -1,4 +1,0 @@
-interface:
-  display_name: "MCU Bluetooth Tuner"
-  short_description: "Inspect MCU projects and generate Bluetooth tuning YAML plans."
-  default_prompt: "Use $mcu-bluetooth-tuner to inspect my MCU project for serial, parameter, telemetry, safety, and protocol facts, ask only for missing confirmations, then create a Chinese tuning protocol plus an executor-ready mcu_tuning_plan.yaml. After saving the YAML, open E:\\本地控制调参器\\scripts\\open_tuning_console.py with that plan preloaded, without auto-start unless I explicitly request it. If a reusable toolchain or recon rule is wrong, propose a controlled skill update before writing it back."

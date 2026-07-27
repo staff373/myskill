@@ -1,6 +1,6 @@
 ---
 name: embedded-state-machine
-description: Design, implement, review, or refactor lightweight embedded C state machines for STM32 HAL, MCU robot cars, line-following, motor control, sensors, UART/Bluetooth commands, IMU/camera flows, startup checks, calibration sequences, timeouts, laps, corners, start/stop behavior, and contest firmware workflows that must stay observable and testable without scattered flags, HAL callback business logic, or duplicate CubeMX initialization.
+description: Design, implement, review, or refactor lightweight embedded C state machines for STM32 HAL, MCU robot cars, line-following, motor control, sensors, UART/Bluetooth commands, IMU/camera flows, startup checks, calibration sequences, timeouts, laps, corners, start/stop behavior, state transition enter/exit telemetry, and contest firmware workflows that must stay observable and testable without scattered flags, HAL callback business logic, or duplicate CubeMX initialization.
 ---
 
 # Embedded State Machine
@@ -25,6 +25,7 @@ Do not introduce QP, UML generators, RTOS actors, event buses, generic engines, 
 - If `PROJECT.md` exists, read it before designing.
 - If `PROJECT.md` links a state-machine overview such as `docs/state_machines.html`, read that overview before opening implementation files.
 - If ownership or integration point is unclear, use `embedded-competition-map` first.
+- When adding or changing stable STATUS fields, streams, transition lifecycle events, validity/freshness rules, or wire names, use `embedded-telemetry` after state ownership and transitions are clear.
 - Application state machines belong in `app_*` modules by default.
 - BSP/driver modules own hardware primitives, not contest behavior.
 - `main.c` should call `Xxx_Init()` and `Xxx_Poll()` only.
@@ -92,6 +93,7 @@ For nontrivial designs, include:
 - Entry, polling, and exit actions when they matter.
 - Public APIs.
 - STATUS fields exposed for debugging.
+- State-specific `ENTER`/`EXIT` context for runtime transitions when lifecycle telemetry is needed.
 - Verification method.
 
 ## C Module Shape
@@ -223,6 +225,18 @@ Status should answer:
 - Was the last stop normal, timeout, user stop, or error?
 
 Commands call APIs such as `Start`, `Stop`, `SetParam`, and `FormatStatus`. Commands do not own private state.
+
+Before adding fields, inventory the project's existing module tags, field spellings, abbreviations, units, query/stream grammar, and consumers. Reuse the same name for the same meaning. Do not introduce module-prefixed aliases when the line is already scoped by the module tag, and do not rename legacy fields merely for style.
+
+Use `embedded-telemetry` for the full field and protocol contract. Keep the state-machine-specific rule narrow:
+
+- Add lifecycle telemetry only for useful runtime state changes, not for every variable update.
+- Capture compact `EXIT` context before exit actions and compact `ENTER` context after new-state initialization.
+- Link paired edges with one transition sequence when the local protocol permits it.
+- Include only the state-specific target, dependency, progress, terminal measurement, timeout, or reason needed to judge the transition.
+- Do not require old/new pairs for ordinary IMU, sensor, actuator, or link fields.
+- Record transition context centrally, then format or transmit it from normal polling/task context when direct output could block.
+- Preserve the existing command syntax and response format; do not impose a universal event command or line shape.
 
 ## Challenge Bad Shapes
 

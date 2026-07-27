@@ -1,4 +1,0 @@
-interface:
-  display_name: "MCU Bluetooth Executor"
-  short_description: "Run MCU Bluetooth tuning YAML through the local console by default, with live data display."
-  default_prompt: "Use $mcu-bluetooth-executor to validate an executor-ready mcu_tuning_plan.yaml, then launch the user's local control console by default with E:\\本地控制调参器\\scripts\\open_tuning_console.py <plan> --mode run --auto-start. The GUI should own the serial port and display live TX/RX/DAT, scores, decisions, rollback status, and logs. For monitor-only requests, launch E:\\本地控制调参器\\scripts\\open_tuning_console.py <plan> --mode monitor --auto-start. Do not also run run_tuning_plan.py or monitor_tuning_plan.py against the same COM port unless the user explicitly requests headless CLI execution or the GUI launcher is unavailable."

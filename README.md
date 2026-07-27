@@ -4,11 +4,12 @@ Personal Codex skills packaged from `C:\Users\1\.codex\skills`.
 
 ## Included Skills
 
+- `agent-mcu-tuner`
 - `embedded-competition-map`
+- `embedded-competition-reviewer`
 - `embedded-state-machine`
-- `mcu-bluetooth-executor`
-- `mcu-bluetooth-tuner`
-- `maixcam-yolo-export`
+- `embedded-telemetry`
+- `maixcam-vision-competition`
 
 ## Usage
 

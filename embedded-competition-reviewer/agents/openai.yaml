@@ -1,0 +1,4 @@
+interface:
+  display_name: "Embedded Competition Reviewer"
+  short_description: "Review contest direction and observability risk"
+  default_prompt: "Use $embedded-competition-reviewer to challenge this contest embedded plan and choose the next map, state-machine, telemetry, or tuning step."
