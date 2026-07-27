@@ -10,6 +10,7 @@ Personal Codex skills packaged from `C:\Users\1\.codex\skills`.
 - `embedded-state-machine`
 - `embedded-telemetry`
 - `maixcam-vision-competition`
+- `maixcam-yolo-export`
 
 ## Usage
 
