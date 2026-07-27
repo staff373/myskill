@@ -1,4 +1,4 @@
 interface:
   display_name: "Embedded Telemetry"
-  short_description: "Design task-safe compatible telemetry contracts"
-  default_prompt: "Use $embedded-telemetry to design task-safe telemetry fields and command completion while preserving existing naming and wire protocols."
+  short_description: "Design compatible task-safe telemetry contracts"
+  default_prompt: "Use $embedded-telemetry to add or change the smallest task-safe telemetry contract while preserving existing names and wire protocols."

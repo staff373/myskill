@@ -1,6 +1,6 @@
 ---
 name: embedded-telemetry
-description: Design, implement, review, or refactor lightweight task-safe embedded telemetry and serial/Bluetooth observability for bare-metal or RTOS-first STM32, MSPM0, ESP32, MaixCAM, MCU robots, state machines, IMUs, sensors, actuators, vision, control loops, communication links, and RTOS health. Use when adding or changing STATUS/query fields, transition events, periodic streams, task/queue diagnostics, command completion, snapshots, valid/stale semantics, names, units, scales, or producer-side instrumentation while preserving the project's command syntax and wire protocol. Do not use for live tuning when suitable telemetry already exists; use agent-mcu-tuner.
+description: Design, implement, review, or refactor a firmware observation contract when stable telemetry must be added or changed. Use for STATUS/query fields, state lifecycle events, periodic streams, task/queue health, command completion, coherent snapshots, validity/freshness, units/scales, field naming, or producer instrumentation while preserving the existing command and wire protocol. Supports bare-metal or RTOS-first STM32, MSPM0, ESP32, MaixCAM, sensors, control, vision, and links. Do not use merely to read existing fields or perform live tuning with an adequate contract; use agent-mcu-tuner.
 ---
 
 # Embedded Telemetry
@@ -169,24 +169,4 @@ Do not claim hardware verification unless it was run. State the exact remaining 
 
 ## Output
 
-For design or review, report:
-
-```text
-Existing protocol and naming vocabulary
-Debugging question and consumer
-Field contract
-Output mode and rate
-State lifecycle context, when applicable
-Owner and integration point
-Compatibility constraints
-Verification and remaining hardware check
-```
-
-For implementation, keep the final response compact:
-
-```text
-Implemented: ...
-Preserved: commands/field names/protocol ...
-Verified: ...
-Still needs hardware: ...
-```
+For design/review, report the existing vocabulary, debugging question/consumer, compact field contract, mode/rate, applicable lifecycle context, owner/integration point, compatibility constraints, and verification. For implementation, report what was added, which commands/names/protocols were preserved, completed checks, and exact remaining hardware evidence.

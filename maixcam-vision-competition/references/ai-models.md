@@ -2,6 +2,15 @@
 
 Use this reference for MaixPy runtime inference with installed `.mud` models. Treat dataset training and MaixCAM conversion as a separate workflow using an explicitly available export toolchain or skill; do not duplicate it here.
 
+## Contents
+
+- [Official API Rule](#official-api-rule)
+- [YOLO Detection Skeleton](#yolo-detection-skeleton)
+- [MCU Result Mapping](#mcu-result-mapping)
+- [Classifier Pattern](#classifier-pattern)
+- [OCR / Pose / Segmentation](#ocr--pose--segmentation)
+- [Threshold Discipline](#threshold-discipline)
+
 ## Official API Rule
 
 Prefer `maix.nn` model classes documented by the installed MaixPy version. If `YOLOv8`, `YOLO11`, `Classifier`, OCR, or pose signatures are uncertain, check official docs or local examples before coding.

@@ -2,6 +2,14 @@
 
 Read this reference when adding, renaming, or reusing stable telemetry fields.
 
+## Contents
+
+- [Naming Decision](#naming-decision)
+- [Semantic Vocabulary](#semantic-vocabulary)
+- [Contract Fields](#contract-fields)
+- [State Lifecycle Context](#state-lifecycle-context)
+- [Field Admission Check](#field-admission-check)
+
 ## Naming Decision
 
 Before choosing a name:

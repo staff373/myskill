@@ -1,110 +1,51 @@
 ---
 name: agent-mcu-tuner
-description: Prepare and run agent-owned MCU runtime parameter tuning from a project mcu_tuning_plan.yaml, defaulting to fast quick-mode serial/Bluetooth-serial trials. Use for bare-metal or RTOS-first MCU, STM32, MSPM0, ESP32, PID/control-loop, COM-port, confirmed telemetry, owner-task command completion, YAML tuning context, rollback, or build/flash-assisted tuning where the agent should act directly instead of using a GUI executor. Use only when firmware command and telemetry contracts already exist or are confirmed; use embedded-telemetry for producer fields and embedded-competition-rtos for task/IPC ownership.
+description: Run agent-owned live MCU parameter trials from a project mcu_tuning_plan.yaml over serial or Bluetooth serial. Use when the user explicitly wants on-board PID/control/motion/sensor tuning, trial comparison, rollback, or confirmed parameter write-back on bare-metal or RTOS-first STM32, MSPM0, or ESP32 firmware. Require existing command, telemetry, freshness, owner-application, and safety contracts. Do not use merely to design a controller, add telemetry, or change RTOS ownership.
 ---
 
 # Agent MCU Tuner
 
-Use `mcu_tuning_plan.yaml` as a tuning context, not a cage. Keep project facts, command syntax, parameter names, and safety limits in YAML; keep live engineering judgment with the agent.
+Use `mcu_tuning_plan.yaml` as the project/safety contract while the agent owns live engineering judgment and the serial port.
 
 ## Coordination
 
-- Preserve the project's exact command syntax and telemetry field names in YAML and serial traffic.
-- Use `embedded-telemetry` when a required signal, validity rule, freshness rule, stream control, or firmware emitter is missing or ambiguous.
-- Use `embedded-competition-rtos` when a command crosses task ownership and its queue/application/completion semantics, scheduler load, or diagnostic path is missing or ambiguous.
-- Do not invent an alias, rename a wire field, or add firmware telemetry as a side effect of tuning.
-- After producer telemetry is implemented and verified, return here for runtime trials.
+- Preserve exact project command syntax, field names, units, line endings, and response semantics.
+- Use `embedded-telemetry` when a required signal, validity/freshness rule, stream control, or producer field is missing.
+- Use `embedded-competition-rtos` when cross-task queue/application/completion semantics or scheduler diagnostics are missing.
+- Do not invent firmware aliases or fields during tuning.
 
 ## Modes
 
-- `quick` is the default. Use it for most contest-floor tuning: read context once, connect, sample, adjust, observe, and iterate.
-- `strict` is opt-in. Use it only for final verification, automatic search, multi-operating-point runs, long runs, or when the user explicitly asks for strict execution.
-- `bootstrap` is for missing YAML. Draft the smallest useful YAML and ask only for fields that block safe connection or safe tuning.
+- `quick`: default contest-floor loop for direct sampling, adjustment, observation, and rollback.
+- `strict`: opt-in for automatic search, final verification, multiple operating points, long runs, or hard declared constraints.
+- `bootstrap`: draft the smallest missing YAML and ask only for connection/protocol/safety facts that block a safe trial.
+
+Read `references/tuning-plan.md` only for YAML bootstrap, strict execution, or the generic runner command contract.
 
 ## Quick Flow
 
-1. Locate `mcu_tuning_plan.yaml`.
-2. Read it once per tuning turn and summarize an in-memory active tuning context.
-3. Do not re-read or re-validate between individual trials unless the YAML/source changed, firmware was flashed, the user changed requirements, or serial/device state became ambiguous.
-4. If YAML is incomplete, ask only for missing connection/protocol/safety facts. If the firmware does not expose a required field, stop and hand off to `embedded-telemetry` instead of inventing it in YAML. If an RTOS command only proves queue acceptance, require an owner-applied version/response before scoring the trial.
-5. Prefer direct agent control of the serial port in quick mode. A short project-local pyserial loop is acceptable when it is faster than forcing the generic runner.
-6. Record the best current values, rejected trials, observed telemetry ranges, rollbacks, source/default writes, flashes, and unverified items in the final response.
+1. Locate and read `mcu_tuning_plan.yaml` once per tuning turn.
+2. Confirm port/baud/framing, set/get/start/stop commands, required telemetry, parameter bounds, abort rules, and persistence permission.
+3. Connect directly; do not open a GUI or a port already owned by another process.
+4. Establish a baseline and confirm fresh producer data.
+5. Change one justified parameter/group within bounds, wait for actual owner application, then start the measurement window.
+6. Compare raw/peak/operator evidence as well as filtered averages; reject invalid or unsafe trials.
+7. Roll back rejected/unsafe trials and preserve the best verified values.
+8. Report best values, rejected trials, observed ranges, rollback, source/default writes, flashes, and unverified hardware items.
 
-## Quick YAML
+Re-read/revalidate YAML only when the plan/source changed, firmware was flashed, requirements changed, or device/serial state became ambiguous.
 
-```yaml
-version: 1
-mode: quick
-transport:
-  type: serial
-  port:
-  baud:
-  line_ending: "\r\n"
-protocol:
-  commands:
-    set:
-    telemetry:
-    get:
-    start:
-    stop:
-    clear_fault:
-  telemetry:
-    format: key_value
-    required_fields: []
-parameters:
-  - name:
-    min:
-    max:
-    step:
-    initial:
-    risk: low
-goals:
-  prefer: []
-  avoid: []
-  notes: []
-safety:
-  forbidden_parameters: []
-  abort_if: []
-  operator_checks: []
-persistence:
-  write_back_defaults: false
-  default_files: []
-```
+## Safety And RTOS Rules
 
-Optional strict fields remain valid: `strategy`, `operating_points`, `stages`, `steady_when`, `telemetry_control`, `parameter_groups`, and `rollback`.
+- Never tune forbidden/protection/fault/erase/flash settings unless the plan and latest request explicitly allow it.
+- Do not widen limits, disable faults, erase memory, flash firmware, or persist defaults by inference.
+- In quick mode, treat goals as guidance and safety as hard boundaries; in strict mode, enforce declared constraints and rollback verification.
+- Do not treat parser success or queue acceptance as parameter application. Wait for correlated owner response, applied sequence/version, or a newer owner snapshot.
+- Start scoring only after affected snapshots are newer than the applied command and control/sensor cadence is normal.
+- Keep diagnostic/stream load consistent between trials. Reject results with stale data, queue drops, owner timeout, deadline misses, disconnect, or changed sampling conditions.
+- Route writes through the existing owner task/API; never modify another task's private parameters for speed.
+- Keep source edits, builds, flashes, and persistence within YAML plus the latest explicit user authorization.
 
-## Strict Runner
+## Runtime Tool
 
-Validate only when useful:
-
-```powershell
-python <skill_dir>\scripts\run_tuning_plan.py <plan> --validate --mode quick
-python <skill_dir>\scripts\run_tuning_plan.py <plan> --validate --mode strict
-```
-
-Run automatic search only when strict execution is appropriate:
-
-```powershell
-python <skill_dir>\scripts\run_tuning_plan.py <plan> --run --mode strict
-```
-
-## Rules
-
-- Do not open a GUI or helper console. The agent owns the port directly.
-- Do not open a port already owned by another process; ask the user to release it.
-- Treat project-confirmed wire names as immutable during a tuning run. Keep the same field name in YAML parsing, scoring, logs, and summaries.
-- In RTOS firmware, do not treat parser success or queue acceptance as parameter application. Wait for the correlated owner response, applied sequence/version, or fresh owner snapshot defined by the project.
-- Start the measurement window only after affected producer snapshots are newer than the applied command and required control/sensor tasks have resumed their normal cadence.
-- Keep RTOS diagnostic/telemetry load stable across compared trials. Reject a result when queue drops, owner timeouts, task deadline misses, stale data, or stream overhead invalidate the measurement.
-- Route tuning commands through the existing owner task. Do not bypass queues or write another task's private parameters directly for speed.
-- Do not tune `safety.forbidden_parameters`.
-- Treat protection, fault, hard-limit, erase, and flash-related settings as high risk unless YAML and the latest user request allow them.
-- Do not widen protection limits, disable faults, erase memory, or flash firmware unless explicitly allowed.
-- Keep filtered/average metrics separate from raw/peak/operator-measured metrics; do not accept a trial that only hides peaks behind averaging.
-- In quick mode, use YAML goals as guidance and YAML safety as hard boundary.
-- In strict mode, treat declared constraints as hard constraints and do rollback verification when configured.
-- Source edits, builds, flashes, and write-back defaults are agent actions controlled by YAML plus the latest user request.
-
-## Script Contract
-
-`scripts/run_tuning_plan.py` supports quick validation and strict automatic runtime search. Strict search supports `key_value`, `csv`, `json`, and `regex` telemetry, generated summary fields such as `<field>_avg`, `<field>_pp`, command hooks, steady gates, parameter groups, operating points, stages, and rollback verification.
+`scripts/run_tuning_plan.py` validates quick/strict plans and supports strict runtime search for `key_value`, `csv`, `json`, and `regex` telemetry, generated metrics, command hooks, steady gates, parameter groups, operating points, stages, and rollback verification.

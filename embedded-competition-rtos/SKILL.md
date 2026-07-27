@@ -1,6 +1,6 @@
 ---
 name: embedded-competition-rtos
-description: Design, build, review, or repair lightweight RTOS-first embedded competition firmware from a new project baseline. Use for STM32, MSPM0, ESP32, FreeRTOS, or CMSIS-RTOS contest projects that need task topology, unique-writer ownership, priorities and deadlines, static tasks and IPC, ISR-to-task handoff, memory and stack budgeting, scheduler startup and fault handling, or RTOS diagnostics. Use when new contest firmware should start as an RTOS system rather than a superloop, or when an existing RTOS runtime contract needs correction. Do not use as a generic RTOS tutorial or to create one task per module or state.
+description: Design, build, review, or repair the RTOS runtime architecture of embedded competition firmware. Use when a new STM32, MSPM0, or ESP32 FreeRTOS/CMSIS-RTOS baseline needs task topology, unique-writer ownership, priorities/deadlines, static IPC, ISR-to-task handoff, memory/stack budgeting, scheduler startup/fault handling, or RTOS diagnostics; also use when those existing contracts must change or are failing. Do not use for ordinary Mission states, telemetry fields, module logic, or tuning when the established RTOS topology remains valid.
 ---
 
 # Embedded Competition RTOS
@@ -32,7 +32,7 @@ Do these jobs in order:
 ## Coordination
 
 - Use `embedded-competition-reviewer` first when the scoring target, hardware feasibility, or next proof is unclear. A capable greenfield project may still keep RTOS as its baseline.
-- Use `embedded-competition-map` first to identify the target, generated-code boundary, peripheral/IRQ owners, build path, current modules, and verification path.
+- Read the current `PROJECT.md` first. Use `embedded-competition-map` only when target, generated-code boundary, peripheral/IRQ ownership, build path, modules, or verification facts are missing or stale.
 - This skill owns task topology, task priorities, RTOS object ownership, ISR handoff, static runtime allocation, scheduler startup, and RTOS health.
 - Use `embedded-state-machine` for Mission or action behavior after its owner task and event/output contracts are established here.
 - Use `embedded-telemetry` for stable field names, validity, freshness, stream/event shape, and wire compatibility. This skill decides which RTOS health facts are required, not their project-local wire spelling.
@@ -156,25 +156,4 @@ Do not claim timing, stack, or hardware verification from a successful build alo
 
 ## Output
 
-For design or review, report:
-
-```text
-Contest timing and safety requirements
-Task ownership and priority table
-IPC and ISR contract
-Static memory and stack budget
-Startup, ready, fault, and safe-stop behavior
-RTOS diagnostics
-Implementation boundaries
-Build/host/serial/on-board verification
-Remaining hardware evidence
-```
-
-For implementation, report:
-
-```text
-Implemented: task runtime, IPC, hooks, diagnostics, and module adapters
-Preserved: peripheral ownership, protocols, state-machine purity, and scoring behavior
-Verified: clean build, map ownership, host/serial checks
-Still needs hardware: stack, deadline, overflow, disconnect, and safe-stop checks
-```
+For design/review, report contest timing/safety, task ownership/priorities, IPC/ISR, static memory/stacks, startup/fault/safe-stop, diagnostics, boundaries, and verification. For implementation, report changed runtime objects/adapters, preserved peripheral/protocol/state-machine behavior, completed build/map/host/serial checks, and exact remaining stack/deadline/overflow/disconnect/safe-stop hardware evidence.

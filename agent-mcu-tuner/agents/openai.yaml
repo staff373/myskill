@@ -1,4 +1,4 @@
 interface:
   display_name: "Agent MCU Tuner"
-  short_description: "Tune MCU parameters through confirmed owner paths"
-  default_prompt: "Use $agent-mcu-tuner to tune MCU parameters through confirmed owner-task commands and fresh telemetry."
+  short_description: "Run verified live MCU parameter trials"
+  default_prompt: "Use $agent-mcu-tuner to run bounded live MCU parameter trials through confirmed owner commands and fresh telemetry."

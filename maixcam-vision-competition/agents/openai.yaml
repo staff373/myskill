@@ -1,4 +1,4 @@
 interface:
   display_name: "MaixCAM Vision Competition"
   short_description: "Build observable MaixCAM contest runtimes"
-  default_prompt: "Use $maixcam-vision-competition to build this MaixCAM runtime and its bounded MCU communication contract with stable field names."
+  default_prompt: "Use $maixcam-vision-competition to build or debug this MaixCAM contest runtime and its bounded MCU result contract."

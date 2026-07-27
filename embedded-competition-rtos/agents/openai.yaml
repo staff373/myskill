@@ -1,4 +1,4 @@
 interface:
   display_name: "Embedded Competition RTOS"
-  short_description: "Build lightweight RTOS-first contest firmware"
-  default_prompt: "Use $embedded-competition-rtos to design a bounded RTOS-first task, IPC, memory, and diagnostic architecture for this contest firmware."
+  short_description: "Design bounded contest RTOS runtime architecture"
+  default_prompt: "Use $embedded-competition-rtos to design or change the bounded task, IPC, ISR, memory, and diagnostic runtime contract for this contest firmware."

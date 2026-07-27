@@ -1,4 +1,4 @@
 interface:
   display_name: "Embedded Competition Reviewer"
-  short_description: "Review contest direction and RTOS architecture risk"
-  default_prompt: "Use $embedded-competition-reviewer to challenge this contest plan, including RTOS scope, resource risk, observability, and the next proof."
+  short_description: "Review uncertain contest engineering direction"
+  default_prompt: "Use $embedded-competition-reviewer to challenge this uncertain contest feature or architecture decision and identify the smallest decisive proof."

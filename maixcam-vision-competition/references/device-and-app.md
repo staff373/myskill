@@ -2,6 +2,17 @@
 
 Use this reference when creating or reviewing MaixCAM app skeletons, camera/display loops, official API entry points, or board-specific choices.
 
+## Contents
+
+- [Official Sources To Prefer](#official-sources-to-prefer)
+- [Board Choice](#board-choice)
+- [Device Detection](#device-detection)
+- [Competition Camera And Display Loop](#competition-camera-and-display-loop)
+- [App Layout](#app-layout)
+- [Model Path Discipline](#model-path-discipline)
+- [Timing Discipline](#timing-discipline)
+- [Competition Code Style](#competition-code-style)
+
 ## Official Sources To Prefer
 
 - MaixPy API index: https://wiki.sipeed.com/maixpy/api/index.html
